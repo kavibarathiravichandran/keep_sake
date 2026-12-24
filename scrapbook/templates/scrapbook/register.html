@@ -1,0 +1,57 @@
+{% extends 'scrapbook/base.html' %}
+
+{% block title %}Join Studio — Keepsake{% endblock %}
+
+{% block content %}
+<div class="panel auth-box">
+  <h1 style="margin:0 0 6px; font-family:var(--font-serif); font-size:26px;">Open your Studio</h1>
+  <p style="margin:0 0 18px; color:var(--ink-soft); font-size:14px;">Create a personal scrapbook on Keepsake.</p>
+
+  <form method="post">
+    {% csrf_token %}
+    {% if form.errors %}
+    <div class="alert alert-error">
+      {% for field, errors in form.errors.items %}
+        <div>{{ field|title }}: {{ errors|join:', ' }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="form-field">
+      <label for="id_username">Username</label>
+      <input type="text" name="username" id="id_username" class="input" value="{{ form.username.value|default:'' }}" required autofocus>
+    </div>
+
+    <div class="form-field">
+      <label for="id_display_name">Display Name</label>
+      <input type="text" name="display_name" id="id_display_name" class="input" value="{{ form.display_name.value|default:'' }}">
+    </div>
+
+    <div class="form-field">
+      <label for="id_studio_title">Studio Title</label>
+      <input type="text" name="studio_title" id="id_studio_title" class="input" value="{{ form.studio_title.value|default:'' }}" placeholder="e.g. Late Night Sketches">
+    </div>
+
+    <div class="form-field">
+      <label for="id_email">Email</label>
+      <input type="email" name="email" id="id_email" class="input" value="{{ form.email.value|default:'' }}" required>
+    </div>
+
+    <div class="form-field">
+      <label for="id_password1">Password</label>
+      <input type="password" name="password1" id="id_password1" class="input" required>
+    </div>
+
+    <div class="form-field">
+      <label for="id_password2">Confirm Password</label>
+      <input type="password" name="password2" id="id_password2" class="input" required>
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="width:100%;">Create Studio</button>
+  </form>
+
+  <p style="margin:16px 0 0; text-align:center; font-size:13.5px; color:var(--ink-soft);">
+    Already have a studio? <a href="{% url 'login' %}" style="color:var(--terracotta); font-weight:700;">Sign in</a>
+  </p>
+</div>
+{% endblock %}

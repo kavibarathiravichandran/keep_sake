@@ -1,0 +1,17 @@
+{% extends 'scrapbook/base.html' %}
+
+{% block title %}{{ post.title|default:'Keepsake' }} — Keepsake{% endblock %}
+{% block container_class %}container-narrow{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+  <a href="{% url 'wall' %}" class="btn btn-outline btn-sm">&larr; Back to Wall</a>
+  {% if user.is_authenticated and user.id != post.author_id %}
+  <button type="button" class="btn btn-sm {% if is_following %}btn-following{% else %}btn-primary{% endif %}" data-follow-btn="{{ post.author.username }}">
+    {% if is_following %}In Circle{% else %}Follow{% endif %} @{{ post.author.username }}
+  </button>
+  {% endif %}
+</div>
+
+{% include 'scrapbook/partials/_keepsake_card.html' with post=post expand_notes=True %}
+{% endblock %}

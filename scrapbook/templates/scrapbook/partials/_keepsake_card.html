@@ -1,0 +1,92 @@
+<article class="keepsake-card style-{{ post.card_style }} tint-{{ post.paper_tint }}" data-keepsake-id="{{ post.id }}">
+  <div class="keepsake-head">
+    <a href="{% url 'studio' post.author.username %}" class="keepsake-author">
+      {% include 'scrapbook/partials/_avatar.html' with target_user=post.author size_class='' %}
+      <div>
+        <div class="keepsake-author-name">{{ post.author.studio.name }}</div>
+        <div class="keepsake-author-meta">@{{ post.author.username }} &middot; {{ post.created_at|timesince }} ago</div>
+      </div>
+    </a>
+    <span class="mood-badge">#{{ post.mood_tag }}</span>
+  </div>
+
+  {% if post.media_src %}
+  <div class="keepsake-media">
+    <img src="{{ post.media_src }}" alt="{{ post.title|default:'Keepsake photo' }}" loading="lazy">
+  </div>
+  {% endif %}
+
+  {% if post.title %}
+  <h3 class="keepsake-title" data-keepsake-title>{{ post.title }}</h3>
+  {% endif %}
+
+  <p class="keepsake-caption" data-keepsake-caption>{{ post.caption }}</p>
+
+  <div class="keepsake-footer">
+    <div class="keepsake-actions">
+      {% if user.is_authenticated %}
+      <button type="button" class="icon-action {% if post.viewer_liked %}liked{% endif %}" data-like-btn="{{ post.id }}">
+        <span>&hearts;</span>
+        <span data-like-count>{{ post.like_total|default:post.likes_count }}</span>
+      </button>
+      {% else %}
+      <a href="{% url 'login' %}" class="icon-action">
+        <span>&hearts;</span>
+        <span>{{ post.like_total|default:post.likes_count }}</span>
+      </a>
+      {% endif %}
+
+      <button type="button" class="icon-action" data-notes-toggle="{{ post.id }}">
+        <span>Notes</span>
+        <span data-note-count>{{ post.note_total|default:post.notes_count }}</span>
+      </button>
+
+      <a href="{% url 'keepsake_detail' post.id %}" class="icon-action">Open</a>
+    </div>
+
+    {% if user.is_authenticated and user.id == post.author_id %}
+    <div class="keepsake-actions">
+      <button type="button" class="icon-action {% if user.studio.pinned_post_id == post.id %}pinned{% endif %}" data-pin-btn="{{ post.id }}">
+        {% if user.studio.pinned_post_id == post.id %}Pinned{% else %}Pin{% endif %}
+      </button>
+      <button type="button" class="icon-action" data-edit-btn="{{ post.id }}">Edit</button>
+      <button type="button" class="icon-action" data-delete-btn="{{ post.id }}">Delete</button>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="notes-drawer" id="notes-{{ post.id }}" {% if not expand_notes %}hidden{% endif %}>
+    <div class="notes-list" data-notes-list>
+      {% for note in post.notes.all %}
+      <div class="note-item" data-note-id="{{ note.id }}">
+        <a href="{% url 'studio' note.author.username %}">
+          {% include 'scrapbook/partials/_avatar.html' with target_user=note.author size_class='avatar-sm' %}
+        </a>
+        <div style="flex:1; min-width:0;">
+          <div style="display:flex; justify-content:space-between; gap:6px; align-items:center;">
+            <span style="font-size:12.5px; font-weight:700;">
+              {{ note.author.studio.name }}
+              <span style="font-weight:400; opacity:.7;">@{{ note.author.username }} &middot; {{ note.created_at|timesince }} ago</span>
+            </span>
+            {% if user.is_authenticated and user.id == note.author_id or user.is_authenticated and user.id == post.author_id %}
+            <button type="button" class="icon-action" data-note-delete="{{ note.id }}" title="Remove note">&times;</button>
+            {% endif %}
+          </div>
+          <p style="margin:2px 0 0; font-size:13.5px; white-space:pre-wrap;">{{ note.content }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if user.is_authenticated %}
+    <form class="note-form" data-note-form="{{ post.id }}">
+      <input type="text" class="input" name="content" placeholder="Leave a gallery note..." maxlength="500" required>
+      <button type="submit" class="btn btn-dark btn-sm">Add</button>
+    </form>
+    {% else %}
+    <p style="margin:0; font-size:12.5px; opacity:.8;">
+      <a href="{% url 'login' %}" style="text-decoration:underline; font-weight:600;">Sign in</a> to leave a note.
+    </p>
+    {% endif %}
+  </div>
+</article>

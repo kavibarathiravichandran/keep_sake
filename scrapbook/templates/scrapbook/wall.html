@@ -1,0 +1,146 @@
+{% extends 'scrapbook/base.html' %}
+
+{% block title %}Scrapbook Wall — Keepsake{% endblock %}
+
+{% block content %}
+{% if user.is_authenticated %}
+<section id="composer-panel" class="composer-panel" hidden>
+  <div class="composer-grid">
+    <form id="keepsake-composer-form" action="{% url 'api_create_keepsake' %}" method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <h2 style="margin:0 0 12px; font-family:var(--font-serif); font-size:20px;">Create a Keepsake Card</h2>
+
+      <div class="composer-controls">
+        <div>
+          <label style="font-size:12px; font-weight:600; color:var(--ink-soft);">Card Style</label>
+          <select name="card_style" class="select">
+            {% for val, label in card_styles %}
+            <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:600; color:var(--ink-soft);">Paper Tint</label>
+          <select name="paper_tint" class="select">
+            {% for val, label in paper_tints %}
+            <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:600; color:var(--ink-soft);">Mood Tag</label>
+          <select name="mood_tag" class="select">
+            {% for val, label in mood_tags %}
+            <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <input type="text" name="title" class="input" placeholder="Optional headline (e.g. Sunday Espresso & Sketchbook)" maxlength="120">
+      </div>
+
+      <div class="form-field">
+        <textarea name="caption" class="input" rows="3" maxlength="1000" placeholder="Write your memory, thought, or story..." required></textarea>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+        <div>
+          <label style="font-size:12px; font-weight:600; color:var(--ink-soft);">Upload Photo</label>
+          <input type="file" name="image" class="input" accept="image/png,image/jpeg,image/webp,image/gif">
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:600; color:var(--ink-soft);">Or Image URL</label>
+          <input type="url" name="image_url" class="input" placeholder="https://...">
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button type="submit" class="btn btn-primary">Pin to Wall</button>
+      </div>
+    </form>
+
+    <div>
+      <div class="preview-label">Live Card Preview</div>
+      <article id="live-preview-card" class="keepsake-card style-polaroid tint-cream">
+        <div class="keepsake-head">
+          <div class="keepsake-author">
+            {% include 'scrapbook/partials/_avatar.html' with target_user=user size_class='' %}
+            <div>
+              <div class="keepsake-author-name">{{ user.studio.name }}</div>
+              <div class="keepsake-author-meta">@{{ user.username }} &middot; just now</div>
+            </div>
+          </div>
+          <span id="preview-mood" class="mood-badge">#daily</span>
+        </div>
+        <div id="preview-media-wrap" class="keepsake-media" hidden>
+          <img id="preview-media-img" src="" alt="Preview">
+        </div>
+        <h3 id="preview-title" class="keepsake-title" hidden></h3>
+        <p id="preview-caption" class="keepsake-caption">Your keepsake story will appear here as you type...</p>
+      </article>
+    </div>
+  </div>
+</section>
+{% else %}
+<section class="suggested-ribbon">
+  <div>
+    <h1 style="margin:0; font-family:var(--font-serif); font-size:21px;">Pin moments, frame thoughts, curate your circle.</h1>
+    <p style="margin:2px 0 0; font-size:13.5px; color:var(--ink-soft);">A visual scrapbook social network. Sign in with demo account <code>claire</code> / <code>demo12345</code> or join free.</p>
+  </div>
+  <div style="display:flex; gap:8px;">
+    <a href="{% url 'login' %}" class="btn btn-outline btn-sm">Sign in</a>
+    <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Join Studio</a>
+  </div>
+</section>
+{% endif %}
+
+{% if suggested_studios %}
+<section class="suggested-ribbon">
+  <span style="font-size:13px; font-weight:700; color:var(--ink-soft);">Studios to follow</span>
+  <div class="suggested-chips">
+    {% for creator in suggested_studios %}
+    <div class="suggested-pill">
+      <a href="{% url 'studio' creator.username %}" style="display:inline-flex; align-items:center; gap:6px;">
+        {% include 'scrapbook/partials/_avatar.html' with target_user=creator size_class='avatar-sm' %}
+        <span style="font-size:13px; font-weight:600;">{{ creator.studio.name }}</span>
+      </a>
+      {% if user.is_authenticated %}
+      <button type="button" class="btn btn-primary btn-sm" data-follow-btn="{{ creator.username }}">Follow</button>
+      {% else %}
+      <a href="{% url 'login' %}" class="btn btn-outline btn-sm">Follow</a>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<div class="wall-toolbar">
+  <div class="filter-strip">
+    <a href="{% url 'wall' %}{% if scope == 'circle' %}?scope=circle{% endif %}" class="chip {% if not mood_filter and not style_filter %}active{% endif %}">All</a>
+    {% for val, label in mood_tags %}
+    <a href="{% url 'wall' %}?mood={{ val }}{% if scope == 'circle' %}&scope=circle{% endif %}{% if style_filter %}&style={{ style_filter }}{% endif %}" class="chip {% if mood_filter == val %}active{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="filter-strip">
+    {% for val, label in card_styles %}
+    <a href="{% url 'wall' %}?style={{ val }}{% if scope == 'circle' %}&scope=circle{% endif %}{% if mood_filter %}&mood={{ mood_filter }}{% endif %}" class="chip {% if style_filter == val %}active{% endif %}">{{ label }}</a>
+    {% endfor %}
+    <button type="button" id="toggle-layout-btn" class="btn btn-outline btn-sm">Stream View</button>
+  </div>
+</div>
+
+<div id="scrapbook-wall" class="scrapbook-wall">
+  {% for post in posts %}
+    {% include 'scrapbook/partials/_keepsake_card.html' with post=post %}
+  {% empty %}
+  <div class="empty-wall">
+    <p style="margin:0 0 10px;">No keepsakes matched this filter yet.</p>
+    <a href="{% url 'wall' %}" class="btn btn-outline btn-sm">Reset filters</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

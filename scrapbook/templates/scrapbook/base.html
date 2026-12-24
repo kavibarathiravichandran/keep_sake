@@ -1,0 +1,80 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}Keepsake — Visual Scrapbook Social{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'scrapbook/css/style.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="{% url 'wall' %}" class="brand">
+        <span class="brand-stamp">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <path d="M21 15l-5-5L5 21"></path>
+          </svg>
+        </span>
+        <span>Keepsake</span>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Main navigation">
+        <a href="{% url 'wall' %}" class="pill-link {% if request.resolver_match.url_name == 'wall' and scope != 'circle' %}active{% endif %}">Wall</a>
+        {% if user.is_authenticated %}
+        <a href="{% url 'wall' %}?scope=circle" class="pill-link {% if request.resolver_match.url_name == 'wall' and scope == 'circle' %}active{% endif %}">My Circle</a>
+        {% endif %}
+        <a href="{% url 'creators' %}" class="pill-link {% if request.resolver_match.url_name == 'creators' %}active{% endif %}">Studios</a>
+        {% if user.is_authenticated %}
+        <a href="{% url 'studio' user.username %}" class="pill-link {% if request.resolver_match.url_name == 'studio' and studio_user == user %}active{% endif %}">My Studio</a>
+        {% endif %}
+      </nav>
+
+      <div class="topbar-actions">
+        <form method="get" action="{% if request.resolver_match.url_name == 'creators' %}{% url 'creators' %}{% else %}{% url 'wall' %}{% endif %}" class="search-pill">
+          <input type="search" name="q" value="{{ query|default:'' }}" placeholder="Search wall...">
+        </form>
+
+        {% if user.is_authenticated %}
+          {% if request.resolver_match.url_name == 'wall' %}
+          <button type="button" id="toggle-composer-btn" class="btn btn-primary btn-sm">+ Pin Keepsake</button>
+          {% endif %}
+          <form method="post" action="{% url 'logout' %}" style="margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline btn-sm">Sign out</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn btn-outline btn-sm">Sign in</a>
+          <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Join Studio</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="container {% block container_class %}{% endblock %}">
+    {% if messages %}
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <div class="modal-backdrop" id="connections-modal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="connections-modal-title">
+      <div class="modal-header">
+        <h3 style="margin:0; font-family:var(--font-serif);" id="connections-modal-title">Connections</h3>
+        <button type="button" class="icon-action" id="connections-modal-close">&times;</button>
+      </div>
+      <div class="modal-body" id="connections-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+  <script src="{% static 'scrapbook/js/app.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<span class="avatar {{ size_class }}" style="background:{{ target_user.studio.avatar_color|default:'#c2410c' }};">
+  {% if target_user.studio.avatar_image %}
+    <img src="{{ target_user.studio.avatar_image.url }}" alt="{{ target_user.studio.name }}">
+  {% else %}
+    {{ target_user.studio.initials }}
+  {% endif %}
+</span>

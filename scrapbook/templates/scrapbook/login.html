@@ -1,0 +1,44 @@
+{% extends 'scrapbook/base.html' %}
+
+{% block title %}Sign in — Keepsake{% endblock %}
+
+{% block content %}
+<div class="panel auth-box">
+  <h1 style="margin:0 0 6px; font-family:var(--font-serif); font-size:26px;">Welcome back</h1>
+  <p style="margin:0 0 18px; color:var(--ink-soft); font-size:14px;">Sign in to open your Keepsake studio.</p>
+
+  <form method="post">
+    {% csrf_token %}
+    {% if form.errors %}
+    <div class="alert alert-error">Invalid username or password.</div>
+    {% endif %}
+
+    <div class="form-field">
+      <label for="id_username">Username</label>
+      <input type="text" name="username" id="id_username" class="input" value="{{ form.username.value|default:'' }}" required autofocus>
+    </div>
+
+    <div class="form-field">
+      <label for="id_password">Password</label>
+      <input type="password" name="password" id="id_password" class="input" required>
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="width:100%;">Sign in</button>
+  </form>
+
+  <div style="margin-top:16px; padding:12px; background:var(--bg-subtle); border-radius:10px; font-size:13px;">
+    <strong>Demo Studio:</strong> <code>claire</code> / <code>demo12345</code>
+    <button type="button" id="fill-demo-btn" class="btn btn-outline btn-sm" style="margin-left:8px;">Fill</button>
+  </div>
+
+  <p style="margin:16px 0 0; text-align:center; font-size:13.5px; color:var(--ink-soft);">
+    New here? <a href="{% url 'register' %}" style="color:var(--terracotta); font-weight:700;">Create a Studio</a>
+  </p>
+</div>
+<script>
+  document.getElementById('fill-demo-btn')?.addEventListener('click', () => {
+    document.getElementById('id_username').value = 'claire';
+    document.getElementById('id_password').value = 'demo12345';
+  });
+</script>
+{% endblock %}

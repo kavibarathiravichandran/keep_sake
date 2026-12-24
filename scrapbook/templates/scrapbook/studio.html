@@ -1,0 +1,76 @@
+{% extends 'scrapbook/base.html' %}
+
+{% block title %}{{ studio.name }}'s Studio — Keepsake{% endblock %}
+
+{% block content %}
+<section class="studio-hero">
+  <div class="studio-hero-top">
+    <div class="studio-identity">
+      {% include 'scrapbook/partials/_avatar.html' with target_user=studio_user size_class='avatar-lg' %}
+      <div>
+        <div class="studio-subtitle">{{ studio.studio_title }} &middot; #{{ studio.favorite_mood }}</div>
+        <h1 class="studio-title">{{ studio.name }}</h1>
+        <div style="font-size:13.5px; color:var(--ink-muted);">
+          @{{ studio_user.username }}
+          {% if studio.location %} &middot; {{ studio.location }}{% endif %}
+          &middot; Joined {{ studio_user.date_joined|date:"M Y" }}
+        </div>
+      </div>
+    </div>
+
+    <div>
+      {% if user.is_authenticated and user.id == studio_user.id %}
+      <a href="{% url 'edit_studio' %}" class="btn btn-outline btn-sm">Edit Studio</a>
+      {% elif user.is_authenticated %}
+      <button type="button" class="btn btn-sm {% if is_following %}btn-following{% else %}btn-primary{% endif %}" data-follow-btn="{{ studio_user.username }}">
+        {% if is_following %}In Circle{% else %}Follow{% endif %}
+      </button>
+      {% else %}
+      <a href="{% url 'login' %}" class="btn btn-primary btn-sm">Follow</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if studio.bio %}
+  <p style="margin:14px 0 0; max-width:680px; color:var(--ink-soft);">{{ studio.bio }}</p>
+  {% endif %}
+
+  <div class="studio-metrics">
+    <span><strong>{{ studio.keepsakes_count }}</strong> Keepsakes</span>
+    <button type="button" class="metric-link" data-connections-trigger="followers" data-username="{{ studio_user.username }}">
+      <strong id="studio-followers-count" data-studio-username="{{ studio_user.username }}">{{ studio.followers_count }}</strong> Followers
+    </button>
+    <button type="button" class="metric-link" data-connections-trigger="following" data-username="{{ studio_user.username }}">
+      <strong>{{ studio.following_count }}</strong> In Circle
+    </button>
+  </div>
+
+  <div class="filter-strip" style="margin-top:16px;">
+    <a href="{% url 'studio' studio_user.username %}?tab=scrapbook" class="chip {% if active_tab == 'scrapbook' %}active{% endif %}">Scrapbook</a>
+    <a href="{% url 'studio' studio_user.username %}?tab=appreciated" class="chip {% if active_tab == 'appreciated' %}active{% endif %}">Appreciated</a>
+  </div>
+</section>
+
+{% if pinned_post and active_tab == 'scrapbook' %}
+<section class="pinned-section">
+  <div class="preview-label" style="color:var(--terracotta);">Pinned Studio Highlight</div>
+  <div style="max-width:460px;">
+    {% include 'scrapbook/partials/_keepsake_card.html' with post=pinned_post %}
+  </div>
+</section>
+{% endif %}
+
+<div class="scrapbook-wall">
+  {% for post in posts %}
+    {% include 'scrapbook/partials/_keepsake_card.html' with post=post %}
+  {% empty %}
+  <div class="empty-wall">
+    {% if active_tab == 'appreciated' %}
+      No appreciated keepsakes yet.
+    {% else %}
+      @{{ studio_user.username }} hasn't pinned any keepsakes yet.
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
