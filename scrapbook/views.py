@@ -271,7 +271,14 @@ def edit_studio_view(request):
             if request.POST.get('remove_avatar') == '1' and studio.avatar_image:
                 studio.avatar_image.delete(save=False)
                 studio.avatar_image = None
-            form.save()
+            try:
+                form.save()
+            except OSError:
+                messages.error(
+                    request,
+                    'Direct file upload is unavailable on read-only serverless hosting. Your other changes were not saved.',
+                )
+                return render(request, 'scrapbook/edit_studio.html', {'form': form, 'studio': studio})
             messages.success(request, 'Studio profile updated.')
             return redirect('studio', username=request.user.username)
     else:
@@ -325,7 +332,15 @@ def api_create_keepsake(request):
 
     post = form.save(commit=False)
     post.author = request.user
-    post.save()
+    try:
+        post.save()
+    except OSError:
+        return JsonResponse(
+            {
+                'error': 'Direct photo upload is not supported on read-only serverless hosting. Please paste an Image URL instead.'
+            },
+            status=400,
+        )
     return JsonResponse({'keepsake': _serialize_keepsake(post, viewer=request.user)}, status=201)
 
 
